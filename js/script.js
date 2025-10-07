@@ -6941,66 +6941,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Add section to product modal
+    // Legacy addSection wrapper -> delegate to new tab-based implementation
     function addSection(section = null) {
-        const sectionContainer = document.createElement('div');
-        sectionContainer.className = 'section-container';
-
-        const sectionId = section ? section.id : `section-${Date.now()}`;
-
-        sectionContainer.innerHTML = `
-            <div class="flex justify-between items-center mb-3">
-                <div class="flex items-center">
-                    <i class="fas fa-grip-vertical drag-handle" title="Drag to reorder"></i>
-                    <div class="section-title">Section Configuration</div>
-                </div>
-                <button type="button" class="remove-section-btn"><i class="fas fa-trash"></i></button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label class="block font-semibold mb-1">Section ID:</label>
-                    <input type="text" class="input-field section-id" value="${sectionId}" readonly>
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Section Name:</label>
-                    <input type="text" class="input-field section-name" value="${section ? section.name : ''}" placeholder="Section Name" required>
-                </div>
-                <div>
-                    <label class="block font-semibold mb-1">Icon Class:</label>
-                    <input type="text" class="input-field section-icon" value="${section ? section.icon : 'fas fa-cog'}" placeholder="fas fa-cog">
-                </div>
-            </div>
-            <div class="mb-4">
-                <div class="flex justify-between items-center mb-2">
-                    <h4>Tables</h4>
-                    <button type="button" class="add-table-btn bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700"><i class="fas fa-plus mr-1"></i>Add Table</button>
-                </div>
-                <div class="tables-container">
-                    <!-- Tables will be added here -->
-                </div>
-            </div>
-        `;
-
-        sectionsContainer.appendChild(sectionContainer);
-
-        // Add event listeners
-        sectionContainer.querySelector('.remove-section-btn').addEventListener('click', () => {
-            sectionContainer.remove();
-        });
-
-        sectionContainer.querySelector('.add-table-btn').addEventListener('click', () => {
-            addTable(sectionContainer.querySelector('.tables-container'));
-        });
-
-        // Add existing tables if editing
-        if (section && section.tables) {
-            const tablesContainer = sectionContainer.querySelector('.tables-container');
-            section.tables.forEach(table => {
-                addTable(tablesContainer, table);
-            });
-        } else {
-            // Add default table
-            addTable(sectionContainer.querySelector('.tables-container'));
+        try {
+            if (typeof window.addFormSection === 'function') {
+                return window.addFormSection(section);
+            } else {
+                console.warn('addFormSection is not available yet. Ensure product tabs are initialized.');
+            }
+        } catch (e) {
+            console.error('addSection wrapper error:', e);
         }
     }
 
@@ -9479,7 +9429,14 @@ if (saveToReportsBtn) saveToReportsBtn.addEventListener('click', ()=>{ try{ wind
         }
 
         if (addSectionBtn) {
-            addSectionBtn.addEventListener('click', () => addSection());
+            addSectionBtn.addEventListener('click', () => {
+                if (typeof window.addFormSection === 'function') {
+                    window.addFormSection();
+                } else {
+                    // Fallback to wrapper
+                    addSection();
+                }
+            });
         }
 
         // Add variable button event listener
