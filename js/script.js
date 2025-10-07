@@ -9428,7 +9428,8 @@ if (saveToReportsBtn) saveToReportsBtn.addEventListener('click', ()=>{ try{ wind
             productForm.addEventListener('submit', saveProduct);
         }
 
-        if (addSectionBtn) {
+        if (addSectionBtn && !addSectionBtn.hasAttribute('data-initialized')) {
+            addSectionBtn.setAttribute('data-initialized', 'true');
             addSectionBtn.addEventListener('click', () => {
                 if (typeof window.addFormSection === 'function') {
                     window.addFormSection();
